@@ -1,0 +1,10 @@
+@theme {
+  --color-calendar-border: #EAF0F4;
+
+  /* Calendar event palette */
+  --color-event-blue: #3b82f6;
+  --color-event-green: #10b981;
+  --color-event-amber: #f59e0b;
+  --color-event-red: #ef4444;
+  --color-event-purple: #8b5cf6;
+}
