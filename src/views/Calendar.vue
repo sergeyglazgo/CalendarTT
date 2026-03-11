@@ -22,19 +22,23 @@
   </Teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive } from 'vue'
-import CalendarWidget from '../components/calendar/CalendarWidget.vue'
-import EventModal from '../components/calendar/EventModal.vue'
-import { toTimeString, toDateString } from "@/utils/index.js";
+import CalendarWidget from '@/components/calendar/CalendarWidget.vue'
+import EventModal from '@/components/calendar/EventModal.vue'
+import { toTimeString, toDateString } from "@/utils";
+import { EventForm } from '@/types'
+import { DateSelectArg, EventClickArg } from '@fullcalendar/core'
 
-const calendarWidget = ref(null)
-const isModalOpen = ref(false)
-const isEditing = ref(false)
-const currentEventId = ref(null)
-const selectedDateInfo = ref(null)
+type CalendarApi = any
 
-const initialForm = reactive({
+const calendarWidget = ref<any>(null)
+const isModalOpen = ref<boolean>(false)
+const isEditing = ref<boolean>(false)
+const currentEventId = ref<string | null>(null)
+const selectedDateInfo = ref<DateSelectArg | null>(null)
+
+const initialForm = reactive<EventForm>({
   title: '',
   date: '',
   startTime: '',
@@ -42,9 +46,9 @@ const initialForm = reactive({
   color: 'var(--color-event-blue)',
 })
 
-const getApi = () => calendarWidget.value?.calendarApi
+const getApi = (): CalendarApi => calendarWidget.value?.calendarApi
 
-const onDateSelect = (info) => {
+const onDateSelect = (info: DateSelectArg) => {
   selectedDateInfo.value = info
   isEditing.value = false
   currentEventId.value = null
@@ -60,7 +64,7 @@ const onDateSelect = (info) => {
   isModalOpen.value = true
 }
 
-const onEventClick = (info) => {
+const onEventClick = (info: EventClickArg) => {
   isEditing.value = true
   currentEventId.value = info.event.id
 
@@ -82,11 +86,11 @@ const closeModal = () => {
   getApi()?.unselect()
 }
 
-const saveEvent = (form) => {
+const saveEvent = (form: EventForm) => {
   const api = getApi()
   if (!api) return
 
-  const buildDateTime = (date, time) => time ? `${date}T${time}:00` : date
+  const buildDateTime = (date: string, time: string): string => time ? `${date}T${time}:00` : date
 
   if (isEditing.value) {
     const event = api.getEventById(currentEventId.value)
@@ -94,15 +98,15 @@ const saveEvent = (form) => {
     event.setProp('backgroundColor', form.color)
     event.setProp('borderColor', form.color)
     if (form.date) {
-      event.setStart(buildDateTime(form.date, form.startTime))
-      event.setEnd(buildDateTime(form.date, form.endTime) || null)
+      event.setStart(buildDateTime(form.date, form.startTime || ''))
+      event.setEnd(buildDateTime(form.date, form.endTime || '') || null)
     }
   } else {
     api.addEvent({
       id: String(Date.now()),
       title: form.title,
-      start: buildDateTime(form.date || selectedDateInfo.value?.startStr, form.startTime),
-      end: buildDateTime(form.date || selectedDateInfo.value?.endStr, form.endTime) || undefined,
+      start: buildDateTime(form.date || selectedDateInfo.value?.startStr || '', form.startTime || ''),
+      end: buildDateTime(form.date || selectedDateInfo.value?.endStr || '', form.endTime || '') || undefined,
       allDay: !form.startTime,
       backgroundColor: form.color,
       borderColor: form.color,

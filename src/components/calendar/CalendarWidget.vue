@@ -51,20 +51,27 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import FullCalendar from '@fullcalendar/vue3'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import listPlugin from '@fullcalendar/list'
+import { CalendarOptions } from '@/types'
+import { DateSelectArg, EventClickArg } from '@fullcalendar/core'
 
-const emit = defineEmits(['date-select', 'event-click'])
+type CalendarApi = any
 
-const fullCalendar = ref(null)
-const calendarApi = ref(null)
-const currentTitle = ref('')
-const currentView = ref('dayGridMonth')
+const emit = defineEmits<{
+  'date-select': [info: DateSelectArg]
+  'event-click': [info: EventClickArg]
+}>()
+
+const fullCalendar = ref<any>(null)
+const calendarApi = ref<CalendarApi | null>(null)
+const currentTitle = ref<string>('')
+const currentView = ref<string>('dayGridMonth')
 
 const views = [
   { value: 'dayGridMonth', label: 'Month' },
@@ -73,7 +80,7 @@ const views = [
   { value: 'listWeek', label: 'Agenda'},
 ]
 
-const calendarOptions = reactive({
+const calendarOptions = reactive<CalendarOptions>({
   plugins: [
     dayGridPlugin,
     timeGridPlugin,
@@ -104,7 +111,7 @@ onMounted(() => {
   currentTitle.value = calendarApi.value.view.title
 })
 
-const changeView = (viewName) => {
+const changeView = (viewName: string): void => {
   calendarApi.value.changeView(viewName)
   currentView.value = viewName
 }

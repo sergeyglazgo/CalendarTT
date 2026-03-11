@@ -92,8 +92,10 @@
   </div>
 </template>
 
-<script>
-export const defaultForm = {
+<script lang="ts">
+import { EventForm } from '@/types'
+
+export const defaultForm: EventForm = {
   title: '',
   date: '',
   startTime: '',
@@ -102,19 +104,21 @@ export const defaultForm = {
 }
 </script>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, watch } from 'vue'
 
-const props = defineProps({
-  modelValue: Boolean,
-  isEditing: Boolean,
-  initialForm: {
-    type: Object,
-    default: () => ({ ...defaultForm }),
-  },
-})
+const props = defineProps<{
+  modelValue: boolean
+  isEditing: boolean
+  initialForm?: EventForm
+}>()
 
-const emit = defineEmits(['update:modelValue', 'close', 'save', 'delete'])
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'close': []
+  'save': [form: EventForm]
+  'delete': []
+}>()
 
 const colors = [
   'var(--color-event-blue)',
@@ -124,7 +128,7 @@ const colors = [
   'var(--color-event-purple)',
 ]
 
-const form = reactive({ ...defaultForm })
+const form = reactive<EventForm>({ ...defaultForm })
 
 watch(
   () => [props.modelValue, props.initialForm],
@@ -136,7 +140,7 @@ watch(
   { immediate: true, deep: true },
 )
 
-const handleSave = () => {
+const handleSave = (): void => {
   if (!form.title.trim()) return
   emit('save', { ...form })
 }
